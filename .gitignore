@@ -47,3 +47,6 @@ output
 .vscode
 tmp
 .idea
+
+# log
+*.log
