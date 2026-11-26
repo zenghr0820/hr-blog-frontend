@@ -17,6 +17,17 @@ function stripHtml(html: string): string {
     .trim();
 }
 
+/**
+ * 将评论的目标路径转换为前台文章的绝对地址。
+ * 管理后台挂载在 /admin 下，直接使用相对路径会被解析成 /admin/posts/xxx，导致 404。
+ * @param targetPath 评论记录中的 target_path，如 "/posts/abc"
+ */
+function resolveArticleUrl(targetPath: string): string {
+  const path = targetPath.startsWith("/") ? targetPath : `/${targetPath}`;
+  if (typeof window === "undefined") return path;
+  return `${window.location.origin}${path}`;
+}
+
 type CommentStatus = "pending" | "approved" | "spam";
 
 interface RecentComment {
@@ -127,13 +138,15 @@ export function RecentComments({ comments, onApprove, onReject, className, isLoa
                     {/* 来源文章 */}
                     <div className="flex items-center justify-between">
                       {comment.target_path ? (
-                        <Link
-                          href={comment.target_path}
+                        <a
+                          href={resolveArticleUrl(comment.target_path)}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           className="text-xs text-muted-foreground hover:text-primary transition-colors flex items-center gap-1 truncate max-w-[200px]"
                         >
                           <Icon icon="ri:article-line" className="w-3 h-3 shrink-0" />
                           <span className="truncate">{comment.article_title}</span>
-                        </Link>
+                        </a>
                       ) : (
                         <span className="text-xs text-muted-foreground flex items-center gap-1 truncate max-w-[200px]">
                           <Icon icon="ri:article-line" className="w-3 h-3 shrink-0" />

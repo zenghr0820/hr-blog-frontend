@@ -36,21 +36,24 @@ function formatDuration(seconds: number): string {
   return `${hours}时${remainingMinutes}分`;
 }
 
-// 解码并格式化标题
+// 解码并清理标题：去掉 URL 编码、站点名后缀和路径前缀
 function formatTitle(title: string): string {
+  let text = title;
   try {
-    // 尝试解码 URL 编码的标题
-    const decoded = decodeURIComponent(title);
-    // 移除 URL 路径前缀和锚点
-    return (
-      decoded
-        .replace(/^\/posts\/[^#]*#?/, "")
-        .replace(/^\/article\/[^#]*#?/, "")
-        .replace(/^\//, "") || decoded
-    );
+    text = decodeURIComponent(title);
   } catch {
-    return title;
+    // 非法编码时保留原文
   }
+
+  const cleaned = text
+    // 站点 title 模板常见分隔符：标题 - 站点名 / 标题 | 站点名 / 标题_站点名
+    .replace(/\s+[-|_–—]\s+[^-|_–—]{1,30}$/, "")
+    // 移除 URL 路径前缀和锚点
+    .replace(/^\/(posts|article)\/[^#]*#?/, "")
+    .replace(/^\//, "")
+    .trim();
+
+  return cleaned || text;
 }
 
 export function TopArticles({ articles, className, isLoading }: TopArticlesProps) {

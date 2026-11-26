@@ -5,6 +5,7 @@
   width: 100%;
   min-height: 400px;
   will-change: auto;
+  margin-top: 10px;
 }
 
 .feedArticleListStable {

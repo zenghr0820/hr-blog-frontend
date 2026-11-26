@@ -223,25 +223,49 @@ export const contentStatsApi = {
 // 热门文章 API
 // ============================================
 
+const parseArticlePath = (path: string): { isArticle: boolean; slug: string } => {
+  const matched = path.match(/^\/(?:posts|article)\/([^?#]+)/);
+  if (!matched) return { isArticle: false, slug: "" };
+  return { isArticle: true, slug: decodeURIComponent(matched[1]) };
+};
+
 export const topArticlesApi = {
   /**
    * 获取热门文章列表
-   * 基于热门页面数据，过滤出文章页面
+   * 基于热门页面数据，过滤出文章页面，再用文章真实标题替换统计上报的浏览器标题
    */
   async getTopArticles(limit: number = 5): Promise<TopArticle[]> {
     try {
       const topPages = await statisticsApi.getTopPages(limit * 2); // 获取更多以过滤
 
       // 过滤出文章页面（URL 格式: /posts/xxx 或 /article/xxx）
-      const articlePages = topPages.filter(
-        page => page.url_path.startsWith("/posts/") || page.url_path.startsWith("/article/")
+      const articlePages = topPages
+        .map(page => ({ page, parsed: parseArticlePath(page.url_path) }))
+        .filter(item => item.parsed.isArticle);
+
+      const selected = articlePages.slice(0, limit);
+
+      // 统计上报的 page_title 取自 document.title（如 "标题 - 站点名"），
+      // 这里用文章详情接口的真实标题覆盖，查不到时保持原样
+      const realTitles = await Promise.all(
+        selected.map(async ({ parsed }) => {
+          try {
+            const response = await apiClient.get<{ title?: string }>(
+              `/api/public/articles/${encodeURIComponent(parsed.slug)}`
+            );
+            const title = response.data?.title?.trim();
+            return title || "";
+          } catch {
+            return "";
+          }
+        })
       );
 
       // 转换为 TopArticle 格式
-      return articlePages.slice(0, limit).map((page, index) => ({
+      return selected.map(({ page, parsed }, index) => ({
         id: String(index + 1),
-        title: page.page_title || page.url_path,
-        slug: page.url_path.replace(/^\/(posts|article)\//, ""),
+        title: realTitles[index] || page.page_title || page.url_path,
+        slug: parsed.slug,
         total_views: page.total_views,
         unique_views: page.unique_views,
         avg_duration: page.avg_duration,
