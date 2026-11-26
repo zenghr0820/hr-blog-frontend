@@ -15,6 +15,7 @@ import {
   type CommentWithReplies,
 } from "./comment-utils";
 import type { ReplyTarget } from "./CommentItem";
+import { COMMENT_AVATAR_CLASS } from "./comment-lightbox";
 import commentStyles from "./CommentItem.module.css";
 import styles from "./ReplyItem.module.css";
 
@@ -124,11 +125,21 @@ export function ReplyItem({
         {websiteUrl ? (
           <a href={websiteUrl} target="_blank" rel="noopener noreferrer nofollow">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={avatarUrl} alt="avatar" className={styles.replyAvatar} onError={handleAvatarError} />
+            <img
+              src={avatarUrl}
+              alt="avatar"
+              className={cn(styles.replyAvatar, COMMENT_AVATAR_CLASS)}
+              onError={handleAvatarError}
+            />
           </a>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatarUrl} alt="avatar" className={styles.replyAvatar} onError={handleAvatarError} />
+          <img
+            src={avatarUrl}
+            alt="avatar"
+            className={cn(styles.replyAvatar, COMMENT_AVATAR_CLASS)}
+            onError={handleAvatarError}
+          />
         )}
 
         <div className={commentStyles.commentMain}>

@@ -16,6 +16,7 @@ import {
   type CommentDisplayConfig,
 } from "./comment-utils";
 import { ReplyItem } from "@/components/post/Comment/ReplyItem";
+import { COMMENT_AVATAR_CLASS } from "./comment-lightbox";
 import styles from "./CommentItem.module.css";
 
 export interface ReplyTarget {
@@ -119,11 +120,21 @@ export function CommentItem({
         {websiteUrl ? (
           <a href={websiteUrl} target="_blank" rel="noopener noreferrer nofollow">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={avatarUrl} alt="avatar" className={styles.commentAvatar} onError={handleAvatarError} />
+            <img
+              src={avatarUrl}
+              alt="avatar"
+              className={cn(styles.commentAvatar, COMMENT_AVATAR_CLASS)}
+              onError={handleAvatarError}
+            />
           </a>
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={avatarUrl} alt="avatar" className={styles.commentAvatar} onError={handleAvatarError} />
+          <img
+            src={avatarUrl}
+            alt="avatar"
+            className={cn(styles.commentAvatar, COMMENT_AVATAR_CLASS)}
+            onError={handleAvatarError}
+          />
         )}
 
         <div className={styles.commentMain}>

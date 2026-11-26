@@ -1723,6 +1723,12 @@ html.with-fancybox body.hide-scrollbar {
   --f-zoomOutDown-y: 24px;
 }
 
+/* 评论区图片查看器：评论区图片是单图浏览，缩略图条没有意义，
+   统一隐藏（JS 侧同时通过 Carousel.Thumbs=false 关闭，避免缩略图参与首帧布局计算） */
+.fancybox__container .fancybox__thumbs {
+  display: none !important;
+}
+
 /* ===================== 打印样式 ===================== */
 @media print {
   /* 页面基础：白底黑字，设置页边距 */

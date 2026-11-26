@@ -5,6 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@iconify/react";
 import { Fancybox } from "@fancyapps/ui";
+// 评论区使用的图片查看器样式必须在评论区自身引入：
+// 留言板等页面没有文章正文，不会经过 PostContent 引入 fancybox.css，
+// 缺少该样式时 dialog 会退回浏览器默认样式（宽度被 max-width 压缩、overflow: auto），
+// 导致查看器被挤成左侧一条窄带而不是居中全屏。
+import "@fancyapps/ui/dist/fancybox/fancybox.css";
 import { addToast } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import { Spinner, Tooltip } from "@/components/ui";
@@ -16,6 +21,7 @@ import { commentApi, type Comment, type CommentListResponse } from "@/lib/api/co
 import { CommentForm, type CommentFormHandle } from "./CommentForm";
 import { CommentItem, type ReplyTarget } from "./CommentItem";
 import { type CommentDisplayConfig } from "./comment-utils";
+import { COMMENT_IMAGE_LIGHTBOX_OPTIONS, COMMENT_IMAGE_LIGHTBOX_SELECTOR } from "./comment-lightbox";
 import styles from "./CommentSection.module.css";
 import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 
@@ -169,9 +175,11 @@ export function CommentSection({ targetTitle, targetPath, className }: CommentSe
       });
     }
 
-    // Fancybox 绑定（排除表情）
-    Fancybox.bind(container, "img:not(a img):not(.anzhiyu-owo-emotion)", {
+    // Fancybox 绑定：只接管评论正文里用户上传的图片，
+    // 头像（无论是否有 <a> 包裹）与表情都不进入图集，避免计数器把头像算进去
+    Fancybox.bind(container, COMMENT_IMAGE_LIGHTBOX_SELECTOR, {
       groupAll: true,
+      ...COMMENT_IMAGE_LIGHTBOX_OPTIONS,
     });
 
     return () => {
